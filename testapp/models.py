@@ -13,7 +13,6 @@ class Child(models.Model):
     name = models.CharField(max_length=100)
     age = models.PositiveIntegerField()
 
-    # → Связь многие к одному: много детей — один родитель
     parent = models.ForeignKey(
         Parent,
         on_delete=models.CASCADE,
@@ -38,7 +37,6 @@ class IceCream(models.Model):
     taste = models.CharField(max_length=100)
     price = models.DecimalField(max_digits=5, decimal_places=2)
 
-    # → Связь многие к одному: много мороженых — один киоск
     kiosk = models.ForeignKey(
         IceCreamKiosk,
         on_delete=models.CASCADE,
