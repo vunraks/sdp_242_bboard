@@ -13,6 +13,12 @@ def validate_even(val):
                               params={'value': val})
 
 
+def validate_positive_or_zero(value):
+    if value < 0:
+        raise ValidationError('Значение должно быть больше либо равно 0.')
+
+
+
 class MinMaxValueValidator:
     def __init__(self, min_value, max_value):
         self.min_value = min_value
@@ -45,12 +51,6 @@ class Rubric(models.Model):
 
 
 class Bb(models.Model):
-    # KINDS = (
-    #     ('b', 'Куплю'),
-    #     ('s', 'Продам'),
-    #     ('c', 'Обменяю'),
-    # )
-
     KINDS = (
         ('Купля-продажа', (
             ('b', 'Куплю'),
@@ -60,13 +60,6 @@ class Bb(models.Model):
             ('c', 'Обменяю'),
         ))
     )
-
-    # KINDS = (
-    #     (None, 'Выберите тип публикуемого объявления'),
-    #     ('b', 'Куплю'),
-    #     ('s', 'Продам'),
-    #     ('c', 'Обменяю'),
-    # )
 
     kind = models.CharField(
         max_length=1,
@@ -78,11 +71,8 @@ class Bb(models.Model):
     title = models.CharField(
         max_length=50,
         verbose_name='Товар',
-        validators=[validators.RegexValidator(regex=r'^.{4,}$'),
-                    # validators.MinLengthValidator(get_min_length),
-        ],
-        error_messages={'invalid': 'Неправильное название товара(от 4 символов)'}
-
+        validators=[validators.RegexValidator(regex=r'^.{4,}$')],
+        error_messages={'invalid': 'Неправильное название товара (от 4 символов)'}
     )
 
     content = models.TextField(
@@ -97,7 +87,7 @@ class Bb(models.Model):
         null=True,
         blank=True,
         verbose_name='Цена',
-        validators=[validate_even],
+        validators=[validate_positive_or_zero],
     )
 
     published = models.DateTimeField(
@@ -107,9 +97,7 @@ class Bb(models.Model):
     )
 
     rubric = models.ForeignKey(
-        # Rubric,
         'Rubric',
-        # 'bboard.Rubric',
         null=True,
         on_delete=models.PROTECT,
         verbose_name='Рубрика',
@@ -117,14 +105,6 @@ class Bb(models.Model):
 
     def __str__(self):
         return f'Объявление: {self.title}'
-
-    # def save(self, *args, **kwargs):
-    #     if self.is_model_correct():
-    #         super().save(*args, **kwargs)
-    #
-    # def delete(self, *args, **kwargs):
-    #     if self.need_to_delete():
-    #         super().delete(*args, **kwargs)
 
     # Функциональное поле
     def title_and_price(self):
@@ -140,14 +120,16 @@ class Bb(models.Model):
             errors['content'] = ValidationError(
                 'Укажите описание товара'
             )
-        if self.price and self.price < 0:
-            errors['price'] = ValidationError(
-                'Укажите неотрицательное значение цены'
-            )
-
         if errors:
             raise ValidationError(errors)
 
+    def id_and_title(self):
+        return f'{self.id}: {self.title}'
+
+    def doubled_price(self):
+        if self.price:
+            return self.price * 2
+        return 0
 
     class Meta:
         verbose_name = 'Объявление'

@@ -119,7 +119,8 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATIC_DIRS = [
-    os.path.join(BASE_DIR, 'static'),
+    str(BASE_DIR / "static"),
+
 ]
 
 # Default primary key field type
