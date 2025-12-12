@@ -1,6 +1,11 @@
-from django.shortcuts import render
-from django.urls import reverse_lazy
+from gc import get_objects
+
+from django.http import HttpResponseRedirect
+from django.shortcuts import render, get_object_or_404, get_list_or_404
+from django.urls import reverse_lazy, reverse
+from django.views.decorators.http import require_GET, require_http_methods
 from django.views.generic import CreateView
+from pkg_resources import require
 
 from bboard.forms import BbForm
 from bboard.models import Bb, Rubric
@@ -32,3 +37,35 @@ class BbCreateView(CreateView):
         context = super().get_context_data(**kwargs)
         context['rubrics'] = Rubric.objects.all()
         return context
+
+
+
+def add(request):
+    bbf = BbForm()
+    context = {'form': bbf}
+    return render(request, 'add.html', context)
+
+
+@require_http_methods(['GET', 'POST'])
+def add_and_save(request):
+    rubrics = get_list_or_404(Rubric)
+
+    if request.method == 'POST':
+        bbf = BbForm(request.POST)
+        if bbf.is_valid():
+            bbf.save()
+            return HttpResponseRedirect(reverse('bboard:by_rubric',kwargs={'rubric_id': bbf.cleaned_data['rubric'].pk}))
+        else:
+            context = {'form': bbf, 'rubrics': rubrics}
+            return render(request, 'add.html', context)
+
+    else:
+        bbf = BbForm()
+        context = {'form': bbf, rubrics: rubrics}
+        return render(request, 'add.html', context)
+
+
+def bb_detail(request, bb_id):
+    bb = get_object_or_404(Bb, pk=bb_id)
+    context = {'bb': bb}
+    return render(request, 'bb_detail.html', context)
