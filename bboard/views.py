@@ -87,7 +87,7 @@ class BbEditView(UpdateView):
     template_name = 'bb_form.html'
     model = Bb
     form_class = BbForm
-    success_url = reverse_lazy('index')
+    success_url = reverse_lazy('bboard:index')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
