@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Редактирование задачи{% endblock %}
+
+{% block content %}
+<h2>Редактирование задачи №{{ task.id }}</h2>
+
+<form action="" method="post">
+    {% csrf_token %}
+    <label>Название:<br>
+        <input type="text" name="title" value="{{ task.title }}">
+    </label><br><br>
+
+    <label>Описание:<br>
+        <textarea name="description" rows="4">{{ task.description }}</textarea>
+    </label><br><br>
+
+    <label>Выполнено:<br>
+        <input type="checkbox" name="is_done" {% if task.is_done %}checked{% endif %}>
+    </label><br><br>
+
+    <label>Код:<br>
+        <input type="number" name="code" value="{{ task.code }}">
+    </label><br><br>
+
+    <button type="submit">Сохранить</button>
+</form>
+
+{% endblock %}

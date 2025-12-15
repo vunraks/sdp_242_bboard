@@ -1,6 +1,12 @@
 from django.contrib.auth.models import User
 from django.db import models
 
+class Task(models.Model):
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    is_done = models.BooleanField(default=False)
+    code = models.IntegerField(default=0)
+
 
 class AdvUser(models.Model):
     is_activated = models.BooleanField(default=False)
@@ -23,3 +29,5 @@ class Machine(models.Model):
 
     def __str__(self):
         return self.name
+
+

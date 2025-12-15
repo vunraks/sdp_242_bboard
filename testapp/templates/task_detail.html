@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Задача №{{ task.id }}{% endblock %}
+
+{% block content %}
+<h2>Задача №{{ task.id }}</h2>
+
+<p><strong>Название:</strong> {{ task.title }}</p>
+<p><strong>Описание:</strong> {{ task.description }}</p>
+<p><strong>Статус:</strong>
+    {% if task.is_done %}
+        Выполнено
+    {% else %}
+        Не выполнено
+    {% endif %}
+</p>
+<p><strong>Код:</strong> {{ task.code }}</p>
+
+<hr>
+
+<a href="/tasks/{{ task.id }}/update/">Редактировать</a> |
+<a href="/tasks/{{ task.id }}/delete/">Удалить</a> |
+<a href="/tasks/">Назад</a>
+
+{% endblock %}

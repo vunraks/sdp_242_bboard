@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Удаление объявления</title>
+</head>
+<body>
+
+<h2>Вы уверены, что хотите удалить объявление?</h2>
+
+<p>{{ object.title }}</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Удалить</button>
+</form>
+
+</body>
+</html>

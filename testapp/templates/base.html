@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Список задач{% endblock %}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        a { text-decoration: none; color: blue; }
+        .task { padding: 6px 0; }
+        .done { color: green; }
+        .not-done { color: red; }
+        .nav { margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="nav">
+    <a href="/tasks/">Все задачи</a> |
+    <a href="/tasks/add/">Добавить задачу</a>
+</div>
+
+{% block content %}
+{% endblock %}
+
+</body>
+</html>
