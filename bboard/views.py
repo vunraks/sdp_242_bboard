@@ -10,6 +10,47 @@ from pkg_resources import require
 from bboard.forms import BbForm
 from bboard.models import Bb, Rubric
 
+from django.shortcuts import render, get_object_or_404, redirect
+from .models import Task
+
+
+def task_list(request):
+    tasks = Task.objects.all()
+    return render(request, 'tasks/list.html', {'tasks': tasks})
+
+
+def task_detail(request, id):
+    task = get_object_or_404(Task, id=id)
+    return render(request, 'tasks/detail.html', {'task': task})
+
+
+def task_add(request):
+    if request.method == 'POST':
+        Task.objects.create(
+            title=request.POST.get('title'),
+            description=request.POST.get('description')
+        )
+        return redirect('tasks:list')
+
+    return render(request, 'tasks/add.html')
+
+
+def task_delete(request, id):
+    task = get_object_or_404(Task, id=id)
+    task.delete()
+    return redirect('tasks:list')
+
+
+def task_edit(request, id):
+    task = get_object_or_404(Task, id=id)
+
+    if request.method == 'POST':
+        task.title = request.POST.get('title')
+        task.description = request.POST.get('description')
+        task.save()
+        return redirect('tasks:detail', id=id)
+
+    return render(request, 'tasks/edit.html', {'task': task})
 
 
 def index(request):
@@ -39,7 +80,6 @@ class BbCreateView(CreateView):
         return context
 
 
-
 def add(request):
     bbf = BbForm()
     context = {'form': bbf}
@@ -54,7 +94,8 @@ def add_and_save(request):
         bbf = BbForm(request.POST)
         if bbf.is_valid():
             bbf.save()
-            return HttpResponseRedirect(reverse('bboard:by_rubric',kwargs={'rubric_id': bbf.cleaned_data['rubric'].pk}))
+            return HttpResponseRedirect(
+                reverse('bboard:by_rubric', kwargs={'rubric_id': bbf.cleaned_data['rubric'].pk}))
         else:
             context = {'form': bbf, 'rubrics': rubrics}
             return render(request, 'add.html', context)

@@ -2,9 +2,11 @@ from django.core import validators
 from django.core.exceptions import ValidationError
 from django.db import models
 
+
 def get_min_length():
     min_length = 4
     return min_length
+
 
 def validate_even(val):
     if val % 2 != 0:
@@ -19,7 +21,7 @@ class MinMaxValueValidator:
         self.max_value = max_value
 
     def __call__(self, val):
-        if val < self.min_value or val >self.max_value:
+        if val < self.min_value or val > self.max_value:
             raise ValidationError(
                 'Введите число должно находиться в диапозоне'
                 'От %(min)s до %(max)s',
@@ -80,7 +82,7 @@ class Bb(models.Model):
         verbose_name='Товар',
         validators=[validators.RegexValidator(regex=r'^.{4,}$'),
                     # validators.MinLengthValidator(get_min_length),
-        ],
+                    ],
         error_messages={'invalid': 'Неправильное название товара(от 4 символов)'}
 
     )
@@ -148,8 +150,19 @@ class Bb(models.Model):
         if errors:
             raise ValidationError(errors)
 
-
     class Meta:
         verbose_name = 'Объявление'
         verbose_name_plural = 'Объявления'
         ordering = ['-published']
+
+
+from django.db import models
+
+
+class Task(models.Model):
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    is_completed = models.BooleanField(default=False)
+
+    def __str__(self):
+        return self.title
