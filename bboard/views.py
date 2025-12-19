@@ -75,6 +75,10 @@ class BbRubricBbsView(FormView):
         form.save()
         return super().get_form(form)
 
+    def get_success_url(self):
+        return reverse('bboard:index',
+                       kwargs={'rubric_id': self.object.cleaned_data['rubric'].pk})
+
     def get_form(self, form_class=None):
         self.object = super().get_form(form_class)
         return self.object
