@@ -1,5 +1,6 @@
 from gc import get_objects
 
+from django.core.paginator import Paginator
 from django.http import HttpResponseRedirect
 from django.shortcuts import render, get_object_or_404, get_list_or_404
 from django.urls import reverse_lazy, reverse
@@ -13,9 +14,16 @@ from bboard.models import Bb, Rubric
 
 
 def index(request):
-    bbs = Bb.objects.all()
     rubrics = Rubric.objects.all()
-    context = {'bbs': bbs, 'rubrics': rubrics}
+    bbs = Bb.objects.all()
+    paginator = Paginator(bbs, 2)
+    if 'page' in request.GET:
+        page_num = request.GET['page']
+    else:
+        page_num = 1
+    page = paginator.get_page(page_num)
+
+    context = {'bbs': page.object_list, 'page': page, 'rubrics': rubrics}
 
     return render(request, 'index.html', context)
 
