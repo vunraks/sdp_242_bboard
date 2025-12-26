@@ -1,13 +1,10 @@
-from gc import get_objects
-
 from django.core.paginator import Paginator
 from django.http import HttpResponseRedirect
 from django.shortcuts import render, get_object_or_404, get_list_or_404
 from django.urls import reverse_lazy, reverse
 from django.views import View
-from django.views.decorators.http import require_GET, require_http_methods
-from django.views.generic import CreateView, TemplateView, DetailView, ListView, FormView, UpdateView, DeleteView
-from pkg_resources import require
+from django.views.decorators.http import require_http_methods
+from django.views.generic import DetailView, ListView, FormView, UpdateView, DeleteView
 
 from bboard.forms import BbForm
 from bboard.models import Bb, Rubric
@@ -105,6 +102,24 @@ class BbEditView(UpdateView):
         context = super().get_context_data(**kwargs)
         context['rubrics'] = Rubric.objects.all()
         return context
+
+
+def edit(request, pk):
+    bb = Bb.objects.get(pk=pk)
+    if request.method == 'POST':
+        bbf = BbForm(request.POST, instance=bb)
+        if bbf.is_valid():
+            if bbf.has_changed():
+                bbf.save()
+            return reverse('by_rubric',
+                           kwargs={'rubric_id': bbf.cleaned_data['rubric'].pk})
+        else:
+            context = {'form': bbf}
+            return render(request, 'bb_form.html', context)
+    else:
+        bbf = BbForm(instance=bb)
+        context = {'form': bbf}
+        return render(request, 'bb_form.html', context)
 
 
 class BbDeleteView(DeleteView):
