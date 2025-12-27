@@ -1,9 +1,8 @@
 from django.urls import path
-from django.views.generic import CreateView
 
-from bboard.models import Bb
-from bboard.views import index, by_rubric, BbCreateView, add, add_and_save, BbRubricBbsView, BbDetailView, BbEditView, \
+from bboard.views import index, BbCreateView, BbRubricBbsView, BbDetailView, BbEditView, \
     BbDeleteView
+from . import views
 
 app_name = 'bboard'
 
@@ -21,4 +20,10 @@ urlpatterns = [
     path('delete/<int:pk>/', BbDeleteView.as_view(), name='delete'),
 
     path('', index, name='index'),
+
+    path('tasks/', views.task_list, name='task_list'),
+    path('tasks/create/', views.create_task, name='create_task'),
+    path('tasks/<int:pk>/', views.task_detail, name='task_detail'),
+    path('tasks/demo/', views.task_demo_tags, name='task_demo_tags'),
+
 ]

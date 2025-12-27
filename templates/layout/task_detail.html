@@ -1,0 +1,65 @@
+{% extends 'layout/basic.html' %}
+
+{% block title %}{{ task.title }} - Детали{% endblock %}
+
+{% block content %}
+<h1>{{ task.title|title }}</h1>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title">Описание:</h5>
+        <p class="card-text">{{ task.description|default:"Нет описания"|linebreaks }}</p>
+
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+                <strong>Срок выполнения:</strong>
+                {{ task.due_date|date:"d E Y года в H:i" }}
+                ({{ task.due_date|timeuntil:now }} осталось)
+            </li>
+
+            <li class="list-group-item">
+                <strong>Приоритет:</strong>
+                <span class="badge
+                    {% if task.priority == 'high' %}badge-danger
+                    {% elif task.priority == 'medium' %}badge-warning
+                    {% else %}badge-secondary{% endif %}">
+                    {{ task.get_priority_display|upper }}
+                </span>
+            </li>
+
+            <li class="list-group-item">
+                <strong>Статус:</strong>
+                {% if task.completed %}
+                <span class="text-success">Выполнено</span>
+                {% elif task.is_overdue %}
+                <span class="text-danger">⚠Просрочено</span>
+                {% else %}
+                <span class="text-primary">В работе</span>
+                {% endif %}
+            </li>
+
+            <li class="list-group-item">
+                <strong>Создано:</strong> {{ task.created_at|date:"d.m.Y H:i" }}
+                ({{ task.created_at|timesince }} назад)
+            </li>
+        </ul>
+    </div>
+</div>
+
+<div class="mt-4">
+    <h4>Дополнительные фильтры:</h4>
+    <ul>
+        <li>Длина заголовка: {{ task.title|length }} символов</li>
+        <li>Заголовок в нижнем регистре: {{ task.title|lower }}</li>
+        <li>Заголовок заглавными буквами: {{ task.title|upper }}</li>
+        <li>Первый символ: {{ task.title|first }}</li>
+        <li>Последний символ: {{ task.title|last }}</li>
+        <li>ID + 100: {{ task.pk|add:"100" }}</li>
+    </ul>
+</div>
+
+<div class="mt-3">
+    <a href="{% url 'bboard:task_list' %}" class="btn btn-secondary">Назад к списку</a>
+    <a href="{% url 'bboard:create_task' %}" class="btn btn-primary">Создать ещё</a>
+</div>
+{% endblock %}

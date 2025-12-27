@@ -1,15 +1,16 @@
-from gc import get_objects
-
 from django.http import HttpResponseRedirect
-from django.shortcuts import render, get_object_or_404, get_list_or_404
+from django.shortcuts import get_list_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse_lazy, reverse
+from django.utils import timezone
 from django.views import View
-from django.views.decorators.http import require_GET, require_http_methods
-from django.views.generic import CreateView, TemplateView, DetailView, ListView, FormView, UpdateView, DeleteView
-from pkg_resources import require
+from django.views.decorators.http import require_http_methods
+from django.views.generic import DetailView, ListView, FormView, UpdateView, DeleteView
 
 from bboard.forms import BbForm
 from bboard.models import Bb, Rubric
+from .forms import TaskForm
+from .models import Task
 
 
 def index(request):
@@ -175,3 +176,67 @@ def bb_detail(request, bb_id):
     bb = get_object_or_404(Bb, pk=bb_id)
     context = {'bb': bb}
     return render(request, 'bb_detail.html', context)
+
+
+def task_list(request):
+    """Список задач с демонстрацией тегов и фильтров"""
+    tasks = Task.objects.all().order_by('due_date')
+
+    context = {
+        'tasks': tasks,
+        'now': timezone.now(),
+        'sample_list': ['Первый', 'Второй', 'Третий'],
+        'sample_dict': {'ключ1': 'значение1', 'ключ2': 'значение2'},
+        'empty_list': [],
+        'number': 42,
+        'text': 'Пример текста для фильтров',
+    }
+    return render(request, 'layout/task_list.html', context)
+
+
+def task_detail(request, pk):
+    """Детали задачи с демонстрацией фильтров"""
+    task = get_object_or_404(Task, pk=pk)
+
+    # Дополнительные данные для демонстрации
+    context = {
+        'task': task,
+        'now': timezone.now(),
+        'html_text': '<b>Жирный текст</b> и <script>alert("опасность")</script>',
+    }
+    return render(request, 'layout/task_detail.html', context)
+
+
+def create_task(request):
+    """Создание новой задачи"""
+    if request.method == 'POST':
+        form = TaskForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('task_list')
+    else:
+        form = TaskForm()
+
+    return render(request, 'layout/task_form.html', {'form': form})
+
+
+def task_demo_tags(request):
+    """Страница для демонстрации ВСЕХ тегов и фильтров (ДЗ №22)"""
+    tasks = Task.objects.all()[:5]
+
+    # Разные данные для демонстрации
+    context = {
+        'tasks': tasks,
+        'now': timezone.now(),
+        'user_name': 'Василий',
+        'price': 1234.5678,
+        'items': ['Яблоко', 'Банан', 'Апельсин', 'Груша', 'Киви'],
+        'dict_data': {'name': 'Иван', 'age': 25, 'city': 'Москва'},
+        'empty_var': None,
+        'long_text': 'Очень длинный текст, который нужно обрезать для демонстрации фильтров truncate',
+        'html_content': '<div style="color: red;">Красный текст</div>',
+        'number_list': [1, 2, 3, 4, 5],
+        'boolean_var': True,
+        'url_name': 'task_list',
+    }
+    return render(request, 'layout/task_demo_tags.html', context)

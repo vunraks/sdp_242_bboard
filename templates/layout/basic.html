@@ -14,8 +14,9 @@
     </header>
 
     <nav>
-        <a href="{% url 'bboard:index' %}">Главная</a>
-        <a href="{% url 'bboard:add' %}">Добавить</a>
+    <a href="{% url 'bboard:task_list' %}">Задачи (ДЗ №21)</a>
+    <a href="{% url 'bboard:index' %}">Главная</a>
+    <a href="{% url 'bboard:add' %}">Добавить</a>
 
         {% for rubric in rubrics %}
             {% comment 'Доделать до завтра!' %}

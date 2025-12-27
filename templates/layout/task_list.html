@@ -1,0 +1,68 @@
+{% extends 'layout/basic.html' %}
+
+{% block title %}Список задач - ДЗ №21{% endblock %}
+
+{% block content %}
+<h1>Список задач (ДЗ №21)</h1>
+
+{% with total_tasks=tasks|length %}
+<p>Всего задач: <strong>{{ total_tasks }}</strong></p>
+
+{% if total_tasks > 0 %}
+<div class="tasks">
+    {% for task in tasks %}
+    <div class="task {% if task.completed %}completed{% elif task.is_overdue %}overdue{% endif %}">
+        <h3>{{ task.title|upper }}</h3>
+
+        <p>{{ task.description|truncatechars:100|default:"Нет описания" }}</p>
+
+        {% if task.completed %}
+        <span class="badge badge-success">Выполнено</span>
+        {% elif task.due_date < now %}
+        <span class="badge badge-danger">Просрочено</span>
+        {% else %}
+        <span class="badge badge-warning">В работе</span>
+        {% endif %}
+
+        <p><small>Срок: {{ task.due_date|date:"d E Y в H:i" }}</small></p>
+
+        <a href="{% url 'bboard:task_detail' task.pk %}" class="btn btn-sm btn-info">
+            Подробнее
+        </a>
+    </div>
+    <hr>
+    {% empty %}
+    <div class="alert alert-warning">
+        Задачи не найдены. <a href="{% url 'bboard:create_task' %}">Создайте первую!</a>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    Нет задач. <a href="{% url 'bboard:create_task' %}">Добавить задачу</a>
+</div>
+{% endif %}
+{% endwith %}
+
+<h3>Демонстрация других тегов:</h3>
+
+{% regroup tasks|dictsort:"priority" by get_priority_display as priority_list %}
+{% for priority in priority_list %}
+<h4>{{ priority.grouper }} ({{ priority.list|length }})</h4>
+<ul>
+    {% for task in priority.list %}
+    <li>{{ task.title }} - {{ task.due_date|date:"d.m.Y" }}</li>
+    {% endfor %}
+</ul>
+{% endfor %}
+
+<p>Текущая дата: {% now "j F Y года, H:i" %}</p>
+
+<p>Пример add фильтра: 10 + 20 = {{ 10|add:20 }}</p>
+<p>Пример add фильтра с датой: День + 5 = {{ now.day|add:"5" }}</p>
+
+<div class="mt-4">
+    <a href="{% url 'bboard:create_task' %}" class="btn btn-primary">Добавить задачу</a>
+    <a href="{% url 'bboard:task_demo_tags' %}" class="btn btn-secondary">Демо всех тегов (ДЗ №22)</a>
+</div>
+{% endblock %}
