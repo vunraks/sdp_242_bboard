@@ -1,16 +1,15 @@
-from gc import get_objects
-
 from django.core.paginator import Paginator
 from django.http import HttpResponseRedirect
 from django.shortcuts import render, get_object_or_404, get_list_or_404
 from django.urls import reverse_lazy, reverse
 from django.views import View
-from django.views.decorators.http import require_GET, require_http_methods
-from django.views.generic import CreateView, TemplateView, DetailView, ListView, FormView, UpdateView, DeleteView
-from pkg_resources import require
+from django.views.decorators.http import require_http_methods
+from django.views.generic import DetailView, FormView, UpdateView, DeleteView
+from django.views.generic import ListView
 
 from bboard.forms import BbForm
-from bboard.models import Bb, Rubric
+from bboard.models import Rubric
+from .models import Bb
 
 
 def index(request):
@@ -51,6 +50,18 @@ def by_rubric(request, rubric_id):
 #     template_name = 'create.html'
 #     model = Bb
 #     form_class = BbForm
+
+
+class BbListView(ListView):
+    model = Bb
+    template_name = 'index.html'
+    context_object_name = 'bbs'
+    paginate_by = 5
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['rubrics'] = Rubric.objects.all()
+        return context
 
 
 class BbCreateView(View):

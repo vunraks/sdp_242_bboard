@@ -1,13 +1,13 @@
 from django.urls import path
-from django.views.generic import CreateView
 
-from bboard.models import Bb
-from bboard.views import index, by_rubric, BbCreateView, add, add_and_save, BbRubricBbsView, BbDetailView, BbEditView, \
+from bboard.views import index, BbCreateView, BbRubricBbsView, BbDetailView, BbEditView, \
     BbDeleteView
+from .views import BbListView
 
 app_name = 'bboard'
 
 urlpatterns = [
+    path('', BbListView.as_view(), name='index'),
     path('add/', BbCreateView.as_view(), name='add'),
     # path('add/', CreateView.as_view(model=Bb,
     #                                   template_name='create.html')),
