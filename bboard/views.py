@@ -1,16 +1,26 @@
+from django.contrib.auth import get_user
+from django.contrib.auth.decorators import permission_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.paginator import Paginator
 from django.http import HttpResponseRedirect
 from django.shortcuts import render, get_object_or_404, get_list_or_404
 from django.urls import reverse_lazy, reverse
 from django.views import View
 from django.views.decorators.http import require_http_methods
-from django.views.generic import DetailView, ListView, FormView, UpdateView, DeleteView
+from django.views.generic import DetailView, ListView, FormView, UpdateView, DeleteView, CreateView
 
 from bboard.forms import BbForm
 from bboard.models import Bb, Rubric
 
 
 def index(request):
+    if request.user.is_authenticated:
+        pass
+
+    current_user = get_user(request)
+    if current_user.is_authenticated:
+        pass
+
     rubrics = Rubric.objects.all()
     bbs = Bb.objects.all()
     paginator = Paginator(bbs, 2)
@@ -33,15 +43,15 @@ def by_rubric(request, rubric_id):
     return render(request, 'by_rubric.html', context)
 
 
-# class BbCreateView(CreateView):
-#     template_name = 'create.html'
-#     form_class = BbForm
-#     success_url = reverse_lazy('index')
-#
-#     def get_context_data(self, **kwargs):
-#         context = super().get_context_data(**kwargs)
-#         context['rubrics'] = Rubric.objects.all()
-#         return context
+class BbCreateView(LoginRequiredMixin, CreateView):
+    template_name = 'create.html'
+    form_class = BbForm
+    success_url = reverse_lazy('index')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['rubrics'] = Rubric.objects.all()
+        return context
 
 
 # class BbCreateView(CreateView):
@@ -104,6 +114,8 @@ class BbEditView(UpdateView):
         return context
 
 
+# @login_required(login_url='/accounts/login/')
+@permission_required('bboard.can_change_bb')
 def edit(request, pk):
     bb = Bb.objects.get(pk=pk)
     if request.method == 'POST':
