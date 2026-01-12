@@ -3,7 +3,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.forms import ModelForm
 
-from bboard.models import Rubric, Bb
+from bboard.models import Rubric, Bb, IceCream
 
 
 # class BbForm(ModelForm):
@@ -74,6 +74,7 @@ class BbForm(ModelForm):
         fields = ('title', 'content', 'price', 'rubric')
         labels = {'title': 'Название товара'}
 
+
 # class RegisterUserForm(forms.ModelForm):
 #     password1 = forms.CharField(label='Пароль')
 #     password2 = forms.CharField(label='Пароль (Повторно)')
@@ -81,3 +82,15 @@ class BbForm(ModelForm):
 #     class Meta:
 #         model = User
 #         fields = ['username', 'email', 'first_name', 'last_name', 'password1', 'password2']
+
+
+class BbShortForm(ModelForm):
+    class Meta:
+        model = Bb
+        fields = ('title', 'price', 'rubric')
+
+
+class IceCreamForm(ModelForm):
+    class Meta:
+        model = IceCream
+        fields = ('name', 'flavor', 'price')

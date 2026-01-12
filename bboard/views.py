@@ -6,7 +6,7 @@ from django.views import View
 from django.views.decorators.http import require_http_methods
 from django.views.generic import DetailView, ListView, FormView, UpdateView, DeleteView
 
-from bboard.forms import BbForm
+from bboard.forms import BbForm, IceCreamForm
 from bboard.models import Bb, Rubric
 
 
@@ -198,3 +198,16 @@ def bb_detail(request, bb_id):
     bb = get_object_or_404(Bb, pk=bb_id)
     context = {'bb': bb}
     return render(request, 'bb_detail.html', context)
+
+
+def add_icecream(request):
+    if request.method == 'POST':
+        form = IceCreamForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return render(request, 'bboard/success.html')
+        else:
+            return render(request, 'bboard/add_icecream.html', {'form': form})
+    else:
+        form = IceCreamForm()
+        return render(request, 'bboard/add_icecream.html', {'form': form})
