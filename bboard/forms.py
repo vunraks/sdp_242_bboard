@@ -1,34 +1,11 @@
 from django import forms
+from django.contrib.auth.models import User
+from django.core import validators
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.forms import ModelForm
 
-from bboard.models import Rubric, Bb
-
-
-# class BbForm(ModelForm):
-#     class Meta:
-#         model = Bb
-#         fields = ('title', 'content','price', 'rubric')
-
-# BbForm = modelform_factory(
-#     Bb,
-#     fields=('title', 'content', 'price', 'rubric'),
-#     labels={'title': 'Название товара'},
-#     help_texts={'rubric': 'Не забудь выбрать рубрику'},
-#     field_classes={'price': DecimalField},
-#     widgets={'rubric': Select(attrs={'size': 5})},
-# )
-
-
-# class BbForm(ModelForm):
-#     class Meta:
-#         model = Bb
-#         fields = ('title', 'content', 'price', 'rubric')
-#         labels = {'title': 'Название товара'}
-#         help_texts = {'rubric': 'Не забудь выбрать рубрику'}
-#         field_classes = {'price': DecimalField}
-#         widgets = {'rubric': Select(attrs={'size': 5})}
+from bboard.models import Rubric, Bb, Img
 
 
 class BbForm(ModelForm):
@@ -74,10 +51,30 @@ class BbForm(ModelForm):
         fields = ('title', 'content', 'price', 'rubric')
         labels = {'title': 'Название товара'}
 
-# class RegisterUserForm(forms.ModelForm):
-#     password1 = forms.CharField(label='Пароль')
-#     password2 = forms.CharField(label='Пароль (Повторно)')
-#
-#     class Meta:
-#         model = User
-#         fields = ['username', 'email', 'first_name', 'last_name', 'password1', 'password2']
+
+class RegisterUserForm(forms.ModelForm):
+    password1 = forms.CharField(label='Пароль')
+    password2 = forms.CharField(label='Пароль (Повторно)')
+
+    class Meta:
+        model = User
+        fields = ['username', 'email', 'first_name', 'last_name', 'password1', 'password2']
+
+
+class ImgForm(forms.ModelForm):
+    img = forms.ImageField(
+        label='Изображение',
+        validators=[validators.FileExtensionValidator(
+            allowed_extensions=('gif', 'jpg', 'jpeg', 'png'))],
+        error_messages={
+            'invalid extansion': 'Формат не подходит, только png, jpg, jpeg, gif',
+        }
+    )
+    desc = forms.CharField(
+        label='Описание',
+        widget=forms.widgets.Textarea()
+    )
+
+    class Meta:
+        model = Img
+        fields = '__all__'
