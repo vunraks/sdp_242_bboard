@@ -8,9 +8,12 @@ from django.urls import reverse_lazy, reverse
 from django.views import View
 from django.views.decorators.http import require_http_methods
 from django.views.generic import DetailView, ListView, FormView, UpdateView, DeleteView, CreateView
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
 
 from bboard.forms import BbForm, ImgForm
 from bboard.models import Bb, Rubric, Img
+from bboard.serializers import RubricSerializer
 
 
 def index(request):
@@ -224,3 +227,19 @@ def add_img(request):
 
     context = {'form': form, 'imgs': imgs}
     return render(request, 'add_img.html', context)
+
+
+@api_view(['GET'])
+def api_rubrics(request):
+    # if request.method == 'GET':
+    rubrics = Rubric.objects.all()
+    serializer = RubricSerializer(rubrics, many=True)
+    # return JsonResponse(serializer.data, safe=False)
+    return Response(serializer.data)
+
+
+@api_view(['GET'])
+def api_rubric_detail(request, pk):
+    rubric = Rubric.objects.get(pk=pk)
+    serializer = RubricSerializer(rubric)
+    return Response(serializer.data)

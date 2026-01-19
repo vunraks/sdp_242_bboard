@@ -1,7 +1,7 @@
 from django.urls import path
 
 from bboard.views import index, BbCreateView, BbRubricBbsView, BbDetailView, BbEditView, \
-    BbDeleteView, add_img
+    BbDeleteView, add_img, api_rubrics, api_rubric_detail
 
 app_name = 'bboard'
 
@@ -19,6 +19,8 @@ urlpatterns = [
     path('delete/<int:pk>/', BbDeleteView.as_view(), name='delete'),
 
     path('addimg/', add_img, name='add_img'),
+    path('api/v1/rubrics/<int:pk>/', api_rubric_detail),
+    path('api/v1/rubrics/', api_rubrics),
 
     path('', index, name='index'),
 ]
